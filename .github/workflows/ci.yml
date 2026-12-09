@@ -54,3 +54,79 @@ jobs:
             -profile test,singularity \
             -stub-run \
             --csv haeger/test-data/test_input.csv
+
+  real-run:
+    name: Real run (Nextflow ${{ matrix.nextflow }})
+    if: "${{ github.repository_owner == 'SMD-Bioinformatics-Lund' }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        nextflow:
+          - "24.04.3"
+          - "latest-stable"
+    env:
+      SEQUENCING_RUN: 20251204_0000_MN12345_AYK123_12345678
+      TEST_DATA: https://github.com/genomic-medicine-sweden/test-datasets/raw/947c5f22bd4880201e2e69311c593334bc35380e/testdata
+    steps:
+      - name: Check out haeger
+        uses: actions/checkout@v4
+        with:
+          path: haeger
+
+      - name: Check out trana
+        uses: actions/checkout@v4
+        with:
+          repository: genomic-medicine-sweden/trana
+          ref: v1.1.0
+          path: trana
+
+      - name: Unzip TRANA's databases
+        run: make -C trana install
+
+      - name: Install Nextflow
+        uses: nf-core/setup-nextflow@v2
+        with:
+          version: ${{ matrix.nextflow }}
+
+      - name: Install Apptainer
+        uses: eWaterCycle/setup-apptainer@v2
+
+      - name: Download test reads
+        run: |
+          echo "clarity_sample_id,id,assay,clarity_pool_id,platform,sequencing_run,n_reads,fastqs" > real_input.csv
+          for barcode in BC1 BC3; do
+            dir="${PWD}/fastq_pass/MOCK_${barcode}"
+            mkdir -p "${dir}"
+            curl -fsSL "${TEST_DATA}/medium_Mock_dil_1_2_${barcode}.fastq.gz" \
+              | gunzip -c \
+              | split -l 136 -d -a 3 --additional-suffix=.fastq --filter='gzip > "${FILE}.gz"' - "${dir}/MOCK_${barcode}_"
+            echo "TEST_${barcode},MOCK_${barcode},haeger,123-123456,nanopore,${SEQUENCING_RUN},100,${dir}/*.fastq.gz" >> real_input.csv
+          done
+
+      - name: Run haeger with TRANA
+        run: |
+          nextflow \
+            -log haeger/nextflow.log \
+            -c trana/nextflow.config \
+            -c haeger/nextflow.config \
+            run haeger/main.nf \
+            -profile cmd,singularity,test_real \
+            --csv real_input.csv \
+            --db "${PWD}/trana/assets/databases/emu_database"
+
+      - name: Check outputs
+        run: |
+          set -x
+          test -s "results/${SEQUENCING_RUN}_master.html"
+          test -s results/multiqc/multiqc_report.html
+          test -s results/pipeline_info/haeger_software_versions.yml
+          test ! -e null
+          for barcode in BC1 BC3; do
+            id="MOCK_${barcode}"
+            test -s "results/qc/${id}_qc.json"
+            test -s "results/krona/${id}_krona.html"
+            test -s "results/results/assignment_heatmap/${id}_assignment_heatmap.png"
+            grep -qxF -- "--sequencing-run ${SEQUENCING_RUN} --sample-id ${id} --assay haeger --qc ${PWD}/results/qc/${id}_qc.json --lims-id TEST_${barcode}" "results/cdm/${id}.cdmpy"
+          done
