@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
  - Added `haeger_software_versions.yml` to `pipeline_info`, listing the versions of haeger's own tools
+ - Added a CI job that runs haeger and TRANA for real on two small mock-community samples, on Nextflow 24.04.3 and the latest release
+ - Added a `test_real` profile for that job, which runs TRANA's `cmd` profile off the cluster
 
 ### Fixed
 
