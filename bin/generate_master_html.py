@@ -1,0 +1,1 @@
+../../trana/bin/generate_master_html.py

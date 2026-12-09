@@ -1,5 +1,17 @@
 Post-processing for the [trana](https://github.com/genomic-medicine-sweden/trana) pipeline
 
+### Setup
+
+haeger runs TRANA's workflow, scripts and assets from a TRANA checkout next to it, so both must be in the same directory:
+
+```
+pipelines/
+├── haeger/
+└── trana/
+```
+
+Run `make install` in `trana/` to unzip its Emu database and Krona taxonomy.
+
 ### Running haeger
 
 Example run script which can be executed using sbatch:

@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
  - Fixed `EXPORT_TO_CDM` pointing `--qc` at the CDM directory instead of the QC directory
  - Fixed TRANA's `pipeline_info` reports going to `null/pipeline_info` unless `--outdir` was given on the command line or in a params file
  - Fixed CI failing to install Apptainer now that `ubuntu-latest` is Ubuntu 26.04, by pinning the runner to `ubuntu-24.04`
+ - Fixed runs with TRANA failing at startup because `krona_taxonomy_tab` was `null` while TRANA's Krona step is on; it now points at the Krona taxonomy in the TRANA checkout next to haeger
+ - Fixed TRANA's `generate_master_html.py`, `translate_taxids.py` and `assignment_heatmap.R` not being found, by linking them into haeger's `bin`
+ - Fixed TRANA's master HTML template being looked for in haeger's `assets` instead of TRANA's
 
 ### Changed
 
