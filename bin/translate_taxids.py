@@ -1,0 +1,1 @@
+../../trana/bin/translate_taxids.py
