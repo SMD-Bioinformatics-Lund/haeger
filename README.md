@@ -10,6 +10,12 @@ pipelines/
 └── trana/
 ```
 
+haeger is tested with TRANA v1.1.0, so check out that version:
+
+```
+git clone --branch v1.1.0 https://github.com/genomic-medicine-sweden/trana.git
+```
+
 Run `make install` in `trana/` to unzip its Emu database and Krona taxonomy.
 
 ### Running haeger
